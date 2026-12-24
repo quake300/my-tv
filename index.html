@@ -1,0 +1,229 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin"><title>내 TV</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="내 TV"><meta name="theme-color" content="#14171c"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;background:#0b0d10;color:#e9ecef;font:15px/1.4 "Malgun Gothic",system-ui,sans-serif;overflow:hidden}
+button,a{font:inherit;color:inherit}
+#tv{flex:1;min-width:0;display:flex;flex-direction:column}
+#screen{flex:1;min-height:0;position:relative;background:#000}
+video,iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000;font-size:18px}
+#osd{position:absolute;top:24px;right:28px;font-size:44px;font-weight:700;color:#7dffa0;text-shadow:0 2px 6px #000;pointer-events:none}
+[hidden]{display:none!important}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#14171c}
+#now{flex:1;min-width:120px;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b{background:#262b33;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;text-decoration:none;white-space:nowrap}.b:hover{background:#363d48}
+#side{width:264px;overflow-y:auto;background:#14171c;padding:8px}
+h2{font-size:13px;color:#9aa4b2;margin:14px 8px 4px;font-weight:600}
+.r{display:flex}.c{flex:1;min-width:0;display:flex;gap:10px;text-align:left;background:none;border:0;border-radius:6px;padding:9px 8px;cursor:pointer}.c:hover{background:#262b33}
+.c[aria-current=true]{background:#2457c5}.n{width:24px;color:#9aa4b2;font-variant-numeric:tabular-nums}.c[aria-current=true] .n{color:#fff}
+.s{background:none;border:0;cursor:pointer;color:#5b6573;padding:0 8px;font-size:17px}.s[aria-pressed=true]{color:#ffc83d}
+:focus-visible{outline:2px solid #7dffa0;outline-offset:-2px}
+body.wide #side{display:none}
+.t{flex:1;min-width:0}.p{display:block;font-size:12px;color:#9aa4b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c[aria-current=true] .p{color:#dbe6ff}
+#guide{position:absolute;inset:0;overflow:auto;background:#0b0d10f2}
+#grid{position:relative}.g{display:flex;height:52px;border-bottom:1px solid #20252d}.g.h{position:sticky;top:0;z-index:3;height:30px;background:#14171c}
+.gn{position:sticky;left:0;z-index:2;width:130px;flex:none;background:#14171c;padding:14px 10px;font-weight:600;white-space:nowrap;overflow:hidden}.h .gn{padding:5px 10px}
+.gt{position:relative;flex:1}.gt span{position:absolute;top:5px;color:#9aa4b2;font-size:13px}
+.gp{position:absolute;top:3px;bottom:3px;background:#1d222a;border:0;border-radius:4px;padding:4px 7px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;cursor:pointer}.gp:hover{background:#363d48}.gp.on{background:#2457c5}.gp small{display:block;color:#aeb8c6}
+#line{position:absolute;top:0;bottom:0;width:2px;background:#ff5a5a;z-index:1;pointer-events:none}
+@media(max-width:700px){body{flex-direction:column}#tv{flex:none;height:56vh}#side{width:100%;flex:1}}
+
+#screen{overflow:hidden}
+/* 아이폰: 세로는 위에 화면·아래에 목록, 가로는 화면만 */
+html{background:#14171c}body{height:100dvh;-webkit-text-size-adjust:100%;touch-action:manipulation;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#side{padding-bottom:calc(8px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}.c{padding:12px 8px}.s{min-width:44px}.b{min-height:44px;display:flex;align-items:center}
+#li{display:none!important}
+@media(orientation:portrait){body{flex-direction:column}#tv{flex:none;height:auto}#screen{flex:none;aspect-ratio:16/9}#side{width:100%;flex:1}#now{flex:0 0 100%;font-size:16px}#bar{padding:8px;gap:6px}.b{flex:1 1 auto;justify-content:center;padding:9px 4px;font-size:13px}#osd{top:12px;right:14px;font-size:26px}#msg{font-size:15px;padding:12px}#msg .b{flex:none;padding:9px 14px}
+#guide{position:fixed;inset:calc(env(safe-area-inset-top) + 56.25vw) 0 0;z-index:5;background:#0b0d10;bottom:64px}body:has(#guide:not([hidden])) #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:env(safe-area-inset-bottom)}body:has(#guide:not([hidden])) #now{display:none}.gn{width:100px}}
+@media(orientation:landscape){#side{width:230px}#bar{padding:6px 10px}#now{font-size:15px}}
+</style><script src="hls.min.js"></script></head><body>
+<main id="tv"><div id="screen"><video id="v" playsinline x-webkit-airplay="allow" hidden></video><div id="msg"></div><div id="guide" hidden></div><div id="osd" hidden></div></div>
+<div id="bar"><div id="now"></div><button class="b" id="dn">채널 -</button><button class="b" id="up">채널 +</button><button class="b" id="mu">음소거</button><a class="b" id="of" target="_blank" rel="noopener">공식</a><button class="b" id="gu">편성표</button><button class="b" id="li">목록</button><button class="b" id="fu">전체화면</button></div></main>
+<nav id="side" aria-label="채널 목록"></nav>
+<script>
+const K='https://onair.kbs.co.kr/index.html?sname=onair&stype=live&ch_code=';
+// [번호, 이름, 분류, 방식, 값, 공식 페이지]  page의 값은 1600x1000으로 연 공식 페이지에서 플레이어의 [x, y, 폭, 높이]
+const CH=[
+[1,'KBS1','지상파','kbs','11',K+'11'],[2,'KBS2','지상파','kbs','12',K+'12'],
+[3,'EBS1','지상파','hls','https://ebsonair.ebs.co.kr/groundwavefamilypc/familypc1m/playlist.m3u8','https://www.ebs.co.kr/onair'],
+[4,'EBS2','지상파','hls','https://ebsonair.ebs.co.kr/ebs2familypc/familypc1m/playlist.m3u8','https://www.ebs.co.kr/onair'],
+[5,'SBS','지상파','page',[200,186,1200,676,1600],'https://www.sbs.co.kr/live/S01'],
+[6,'MBC','지상파','link','','https://onair.imbc.com/'],
+[7,'대전MBC','지역','hls','https://ns1.tjmbc.co.kr/live/myStream.sdp/playlist.m3u8','https://tjmbc.co.kr'],
+[8,'KBC 광주방송','지역','link','','https://www.ikbc.co.kr'],
+[9,'CJB 청주방송','지역','hls','https://wowza1.cjb.co.kr/live/cjbtv/playlist.m3u8','https://www.cjb.co.kr'],
+[10,'OBS','지역','hls','https://vod3.obs.co.kr:444/live/obsstream1/tv.stream/playlist.m3u8','https://www.obs.co.kr'],
+[11,'TV조선','종편','hls','https://onaircdn.tvchosun.com/origin1/_definst_/tvchosun_s3/playlist.m3u8','https://broadcast.tvchosun.com/onair/on.cstv'],
+[12,'JTBC','종편','page',[0,51,430,242,430],'https://onair.jtbc.co.kr'],
+[13,'채널A','종편','link','','https://ichannela.com/com/cmm/onair.do'],
+[14,'MBN','종편','mbn','','https://www.mbn.co.kr/vod/onair'],
+[20,'YTN','뉴스','page',[200,295,1200,677,1600],'https://www.ytn.co.kr/_hd/hd_live.html'],
+[21,'연합뉴스TV','뉴스','page',[0,54,430,242,430],'https://www.yonhapnewstv.co.kr/live'],
+[22,'KBS 뉴스24','뉴스','kbs','81',K+'81'],
+[24,'MBC 뉴스','뉴스','yt','UCF4Wxdo3inmxP-Y59wXDsFw','https://www.youtube.com/@MBCNEWS11/live'],
+[25,'SBS 뉴스','뉴스','yt','UCkinYTS9IHqOEwR1Sze2JTw','https://www.youtube.com/@sbsnews8/live'],
+[26,'JTBC 뉴스','뉴스','yt','UCsU-I-vHLiaMfV_ceaYz5rQ','https://www.youtube.com/@jtbc_news/live'],
+[27,'채널A 뉴스','뉴스','yt','UCfq4V1DAuaojnr2ryvWNysw','https://www.youtube.com/@channelA-news/live'],
+[28,'TV조선 뉴스','뉴스','yt','UCWlV3Lz_55UaX4JsMj-z__Q','https://www.youtube.com/@tvchosunnews/live'],
+[29,'MBN 뉴스','뉴스','yt','UCG9aFJTZ-lMCHAiO1KJsirg','https://www.youtube.com/@mbn/live'],
+[30,'한국경제TV','경제·공공','yt','UCF8AeLlUbEpKju6v1H6p8Eg','https://www.youtube.com/@hkwowtv/live'],
+[31,'머니투데이방송','경제·공공','yt','UClErHbdZKUnD1NyIUeQWvuQ','https://www.youtube.com/@mtn/live'],
+[32,'KTV 국민방송','경제·공공','hls','https://hlive.ktv.go.kr/live/klive_h.stream/playlist.m3u8','https://www.ktv.go.kr'],
+[33,'국회방송','경제·공공','hls','https://m.webcast.go.kr/live/natv_720p/playlist.m3u8','https://www.natv.go.kr'],
+[34,'KBS WORLD','경제·공공','kbs','14',K+'14'],
+[35,'SBS Biz','경제·공공','sbs','S06','https://biz.sbs.co.kr/onair.html'],
+[36,'매일경제TV','경제·공공','yt','UCnfwIKyFYRuqZzzKBDt6JOA','https://www.youtube.com/@MKeconomy_TV/live'],
+[37,'연합뉴스경제TV','경제·공공','yt','UC6kZpTl39-_SqfBrF1-N2oQ','https://www.youtube.com/@%EC%97%B0%ED%95%A9%EB%89%B4%EC%8A%A4%EA%B2%BD%EC%A0%9CTV/live'],
+[38,'서울경제TV','경제·공공','yt','UC3p-0EWA8OXko2EUDUXAy5w','https://www.youtube.com/@SeoulEconomyTV/live'],
+[39,'이데일리TV','경제·공공','yt','UC8Sv6O3Ux8ePVqorx8aOBMg','https://www.youtube.com/@Edaily_TV/live'],
+[41,'대구MBC','지역','hls','https://5ee1ec6f32118.streamlock.net/live/livetv/playlist.m3u8','https://dgmbc.com/OnAir'],
+[42,'춘천MBC','지역','hls','https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8','https://www.chmbc.co.kr'],
+[43,'여수MBC','지역','hls','https://5c3639aa99149.streamlock.net/live_TV/tv/playlist.m3u8','https://ysmbc.co.kr/OnAir'],
+[44,'UBC 울산방송','지역','hls','https://stream.ubc.co.kr/hls/ubctvstream/index.m3u8','https://www.ubc.co.kr'],
+[45,'G1 강원방송','지역','link','','https://www.g1tv.co.kr/onair'],
+[46,'JIBS 제주방송','지역','hls','https://media.jibs.co.kr/stream/1/play.m3u8','https://www.jibs.co.kr'],
+[47,'ABN 아름방송','지역','hls','https://vod2.abn.co.kr/IPHONE/abn.m3u8','https://www.abn.co.kr'],
+[50,'KBS LIFE','케이블·교육','kbs','N93',K+'N93'],[51,'KBS Story','케이블·교육','kbs','N94',K+'N94'],[52,'KBS KIDS','케이블·교육','kbs','N96',K+'N96'],
+[53,'EBS KIDS','케이블·교육','hls','https://ebsonair.ebs.co.kr/ebsufamilypc/familypc1m/playlist.m3u8','https://www.ebs.co.kr/onair'],
+[54,'EBS플러스1','케이블·교육','hls','https://ebsonair.ebs.co.kr/plus1familypc/familypc1m/playlist.m3u8','https://www.ebs.co.kr/onair'],
+[55,'EBS플러스2','케이블·교육','hls','https://ebsonair.ebs.co.kr/plus2familypc/familypc1m/playlist.m3u8','https://www.ebs.co.kr/onair'],
+[56,'EBS English','케이블·교육','hls','https://ebsonair.ebs.co.kr/plus3familypc/familypc1m/playlist.m3u8','https://www.ebs.co.kr/onair'],
+[57,'방송대학TV','케이블·교육','hls','https://live.knou.ac.kr/knou1/live1/playlist.m3u8','https://oun.knou.ac.kr'],
+[60,'아리랑TV','교양·종교','hls','https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8','https://www.arirang.com/live'],
+[61,'아리랑 월드','교양·종교','hls','https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8','https://www.arirang.com/live'],
+[62,'아리랑 UN','교양·종교','hls','https://amdlive-ch02-ctnd-com.akamaized.net/arirang_2ch/smil:arirang_2ch.smil/playlist.m3u8','https://www.arirang.com/live'],
+[63,'국악방송','교양·종교','hls','https://mgugaklive.nowcdn.co.kr/gugakvideo/gugakvideo.stream/playlist.m3u8','https://www.igbf.kr'],
+[64,'TBS','교양·종교','hls','https://cdntv.tbs.seoul.kr/tbs/tbs_tv_web.smil/playlist.m3u8','https://tbs.seoul.kr/tv/index.do'],
+[65,'NBS 한국농업방송','교양·종교','hls','https://media.joycorp.co.kr:4443/live/ngrp:live_all/playlist.m3u8','https://www.inbs.co.kr/onair.do'],
+[66,'BTN 불교TV','교양·종교','hls','https://btn.nowcdn.co.kr/btn/btnlive2m/playlist.m3u8','https://www.btn.co.kr'],
+[67,'FGTV','교양·종교','hls','https://fgtvlive.fgtv.com/smil:fgtv.smil/playlist.m3u8','https://www.fgtv.com'],
+[68,'독도 실시간','교양·종교','kbs','cctv01',K+'cctv01'],
+[70,'CJ온스타일','홈쇼핑','hls','https://live-ch1.cjonstyle.net/cjmalllive/stream2/playlist.m3u8','https://display.cjonstyle.com'],
+[71,'GS샵','홈쇼핑','hls','https://gstv-gsshop.gsshop.com/gsshop_hd/gsshop_hd.stream/playlist.m3u8','https://www.gsshop.com'],
+[72,'현대홈쇼핑','홈쇼핑','hls','https://livejj.hyundaihmall.com:8443/live/ngrp:hmall.stream_pc/playlist.m3u8','https://www.hmall.com'],
+[73,'롯데홈쇼핑','홈쇼핑','hls','https://pchlslivesw.lotteimall.com/live/livestream/lotteimalllive_mp4.m3u8','https://www.lotteimall.com'],
+[74,'NS홈쇼핑','홈쇼핑','hls','https://livestream.nsmall.com/IPHONE/nsmallMobile.m3u8','https://www.nsmall.com'],
+[75,'공영쇼핑','홈쇼핑','hls','https://etv.publichs.com/live5.stream/playlist.m3u8','https://www.gongyoungshop.kr'],
+[76,'신세계쇼핑','홈쇼핑','hls','https://liveout.catenoid.net/live-02-shinsegaetvshopping/shinsegaetvshopping_720p/playlist.m3u8','https://www.shinsegaetvshopping.com/broadcast/main'],
+[77,'쇼핑엔티','홈쇼핑','hls','https://live.shoppingntmall.com/live/10011.m3u8','https://www.shoppingntmall.com'],
+[78,'W쇼핑','홈쇼핑','hls','https://liveout.catenoid.net/live-05-wshopping/wshopping_1500k/playlist.m3u8','https://www.w-shopping.co.kr/broadcast/main'],
+].map(([n,name,g,t,src,off])=>({n,name,g,t,src,off}));
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const $=i=>document.getElementById(i),v=$('v'),store={get(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},set(k,x){localStorage[k]=JSON.stringify(x)}};
+let cur,hls,seq=0,last=0,fav=store.get('fav',[]),typed='',tt,ot,auto=false;
+// 다시 그려도 키보드 포커스를 같은 버튼(data-k)에 돌려준다
+const fkey=r=>r.contains(document.activeElement)?document.activeElement.dataset.k:'',refocus=(r,k)=>k&&[...r.querySelectorAll('[data-k]')].find(e=>e.dataset.k===k)?.focus({preventScroll:true});
+let epg=store.get('epg',{ch:{}});
+const nowOn=c=>epg.ch[c.n]?.find(p=>p[0]<=Date.now()&&Date.now()<p[1]);
+const hm=ms=>new Date(ms).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false});
+const title=()=>{const p=nowOn(cur);$('now').textContent=cur.n+'  '+cur.name+(p?'  ·  '+p[2]+' ('+hm(p[0])+'~'+hm(p[1])+')':'')};
+async function loadEpg(){try{const E=await import('./epg.mjs'),n=Date.now();if(epg.day!==E.kstDay(n)||n-epg.at>(epg.failed.length?10*MIN:180*MIN)){epg=await E.loadEpg(n,epg.day?epg:undefined);store.set('epg',epg)}draw();title();if(!$('guide').hidden)guide()}catch{}}
+const PX=4,MIN=60000; // 1분 = 4px
+function guide(){
+  const G=$('guide'),rows=CH.filter(c=>epg.ch[c.n]?.length),now=Date.now(),t0=Math.floor((now-30*MIN)/(30*MIN))*30*MIN;
+  if(!rows.length){G.textContent='편성표를 불러오는 중입니다.';return}
+  const t1=Math.max(...rows.map(c=>epg.ch[c.n].at(-1)[1])),el=(t,k,x='')=>{const e=document.createElement(t);e.className=k;e.textContent=x;return e};
+  const grid=el('div','');grid.id='grid';grid.style.width=130+(t1-t0)/MIN*PX+'px';
+  const head=el('div','g h'),ht=el('div','gt');head.append(el('div','gn','오늘 편성'),ht);grid.append(head);
+  for(let t=t0;t<t1;t+=30*MIN){const s=el('span','',hm(t));s.style.left=(t-t0)/MIN*PX+'px';ht.append(s)}
+  for(const c of rows){
+    const r=el('div','g'),g=el('div','gt');r.append(el('div','gn',c.name),g);
+    for(const p of epg.ch[c.n]){
+      if(p[1]<=t0)continue;
+      const s=Math.max(p[0],t0),b=el('button','gp'+(p[0]<=now&&now<p[1]?' on':''),p[2]);b.prepend(el('small','',hm(p[0])));b.title=hm(p[0])+'~'+hm(p[1])+' '+p[2];
+      b.style.left=(s-t0)/MIN*PX+'px';b.style.width=(p[1]-s)/MIN*PX-2+'px';b.dataset.k=c.n+'/'+p[0];b.onclick=()=>{$('guide').hidden=true;tune(c)};g.append(b);
+    }
+    grid.append(r);
+  }
+  const line=el('div','');line.id='line';line.style.left=130+(now-t0)/MIN*PX+'px';grid.append(line);
+  const {scrollLeft:x,scrollTop:y}=G,k=fkey(G);G.replaceChildren(grid);G.scrollTo(x,y);refocus(G,k);
+}
+const toggleGuide=()=>{if($('guide').hidden=!$('guide').hidden)return;guide()};
+function draw(show){ // show: 현재 채널이 보이게 목록을 옮긴다(채널을 바꿀 때만)
+  const y=$('side').scrollTop,k=fkey($('side'));$('side').replaceChildren();
+  const groups=[['즐겨찾기',CH.filter(c=>fav.includes(c.n))],...[...new Set(CH.map(c=>c.g))].map(g=>[g,CH.filter(c=>c.g===g)])];
+  for(const [g,l] of groups){
+    if(!l.length)continue;
+    const h=document.createElement('h2');h.textContent=g;$('side').append(h);
+    for(const c of l){
+      const r=document.createElement('div');r.className='r';
+      const b=document.createElement('button');b.className='c';b.setAttribute('aria-current',c===cur);
+      const n=document.createElement('span');n.className='n';n.textContent=c.n;const x=document.createElement('span');x.className='t';x.append(c.name+(c.t==='link'?' ↗':''));const p=nowOn(c);if(p){const q=document.createElement('span');q.className='p';q.textContent=q.title=p[2];x.append(q)}b.append(n,x);b.dataset.k=g+c.n;b.onclick=()=>tune(c);
+      const s=document.createElement('button');s.className='s';s.textContent='★';s.setAttribute('aria-label',c.name+' 즐겨찾기');s.setAttribute('aria-pressed',fav.includes(c.n));s.dataset.k=g+'★'+c.n;
+      s.onclick=()=>{fav=fav.includes(c.n)?fav.filter(x=>x!==c.n):[...fav,c.n];store.set('fav',fav);draw()};
+      r.append(b,s);$('side').append(r);
+    }
+  }
+  $('side').scrollTop=y;refocus($('side'),k);if(show)$('side').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+}
+function osd(t){$('osd').textContent=t;$('osd').hidden=false;clearTimeout(ot);ot=setTimeout(()=>$('osd').hidden=true,2500)}
+function msg(t,link){
+  $('msg').replaceChildren(t);$('msg').hidden=!t;
+  if(link){const a=document.createElement('a');a.className='b';a.href=cur.off;a.target='_blank';a.rel='noopener';a.textContent='공식 페이지에서 보기';$('msg').append(a)}
+}
+function stop(){hls?.destroy();hls=null;v.pause();v.removeAttribute('src');v.load();v.hidden=true;document.querySelector('#screen iframe')?.remove()}
+// 공식 페이지에서 플레이어 자리만 화면에 꽉 차게 보인다
+function fit(){
+  const f=document.querySelector('#screen iframe');if(!f||cur.t!=='page')return;
+  const [x,y,w,h,W]=cur.src,S=$('screen'),s=Math.min(S.clientWidth/w,S.clientHeight/h);
+  f.style.cssText='position:absolute;inset:0 auto auto 0;width:'+W+'px;height:1000px;max-width:none;transform-origin:0 0;transform:translate('+(S.clientWidth-w*s)/2+'px,'+(S.clientHeight-h*s)/2+'px) scale('+s+') translate('+-x+'px,'+-y+'px);clip-path:inset('+y+'px '+(W-x-w)+'px '+(1000-y-h)+'px '+x+'px)';
+}
+new ResizeObserver(fit).observe($('screen'));
+const fail=()=>msg(cur.name+' 방송을 불러오지 못했습니다.',true);
+async function json(u){const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()}
+async function tune(c){
+  const my=++seq,fast=Date.now()-last<400;last=Date.now();stop();if(auto){v.muted=auto=false}cur=c;store.set('last',c.n);
+  title();$('of').href=c.off;$('mu').hidden=['yt','link','page'].includes(c.t);osd(c.n+' '+c.name);draw(true);
+  if(c.t==='link')return msg(c.name+' 채널은 공식 페이지에서 볼 수 있습니다.',true);
+  msg('연결 중…');
+  if(fast){await new Promise(r=>setTimeout(r,400));if(my!==seq)return} // 연타 중에는 마지막 채널만 불러온다
+  try{
+    if(c.t==='page'){
+      const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=c.name;f.src=c.off;
+      $('screen').prepend(f);fit();return msg('');
+    }
+    if(c.t==='yt'){
+      const id=(await json('live.json?'+Date.now()).catch(()=>({})))[c.src];if(my!==seq)return;
+      const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=c.name;
+      f.src='https://www.youtube.com/embed/'+(id?id+'?':'live_stream?channel='+c.src+'&')+'autoplay=1&playsinline=1';$('screen').prepend(f);return msg('');
+    }
+    let u=c.src;
+    if(c.t==='kbs'){const j=await json('https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/'+c.src);u=j.channel_item.find(x=>x.media_type==='tv').service_url}
+    if(c.t==='sbs')u=(await json('https://apis.sbs.co.kr/play-api/1.0/onair/channel/'+c.src+'?v_type=2&platform=pcweb&protocol=hls&ssl=Y')).onair.source.mediasource.mediaurl;
+    if(c.t==='mbn'){
+      const M='https://www.mbn.co.kr/player/',j=await json(M+'mbnLiveContents_new.mbn?n='+Date.now());if(j.movie_block_flag!=='0')throw Error('방송 제한');
+      u=(await(await fetch(M+'mbnStreamAuth_new_live.mbn?vod_url='+j.movie_list[0].url)).text()).trim();if(!u.startsWith('https://hls-live.mbn.co.kr/'))throw Error('주소 없음');
+    }
+    if(my!==seq)return;
+    v.hidden=false;let tries=0;
+    const play=async()=>{try{await v.play()}catch(e){if(my===seq&&e.name==='NotAllowedError'){v.muted=auto=true;v.play().catch(()=>{});osd('소리 켜기를 누르세요')}}};
+    if(IOS){v.onerror=()=>{if(my!==seq||!v.getAttribute('src'))return;if(c.t!=='hls'&&v.currentTime>30)tune(c);else if(!hls&&Hls.isSupported())js();else{stop();fail()}};v.src=u;return play()}
+    js();function js(){v.onerror=null;v.removeAttribute('src');hls=new Hls();const h=hls,go=()=>{if(hls===h){h.loadSource(u);h.attachMedia(v)}};IOS?fetch(u,{cache:'reload'}).catch(()=>{}).then(go):go();
+    hls.on(Hls.Events.MANIFEST_PARSED,play);
+    hls.on(Hls.Events.ERROR,(_,d)=>{
+      if(!d.fatal||my!==seq)return;
+      if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&tries++<2)hls.recoverMediaError();
+      else if(c.t!=='hls'&&v.currentTime>30)tune(c); // 서명 주소가 만료되면 새로 받는다
+      else{stop();fail()}
+    });}
+  }catch{if(my===seq)fail()}
+}
+v.onplaying=()=>msg('');v.onvolumechange=()=>$('mu').textContent=v.muted?'소리 켜기':'음소거';
+// 채널 +/-는 화면 목록과 같은 순서(분류별)로 넘긴다
+const ORD=[...new Set(CH.map(c=>c.g))].flatMap(g=>CH.filter(c=>c.g===g)),step=d=>tune(ORD[(ORD.indexOf(cur)+d+ORD.length)%ORD.length]),mute=()=>v.muted=!v.muted,list=()=>document.body.classList.toggle('wide');
+const full=()=>IOS&&v.webkitEnterFullscreen&&!document.documentElement.requestFullscreen?(v.hidden?osd('영상 안의 전체화면을 누르세요'):v.webkitEnterFullscreen()):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+const vol=d=>{if(d>0)v.muted=false;v.volume=Math.max(0,Math.min(1,v.volume+d));osd('음량 '+Math.round(v.volume*100))};
+document.onfullscreenchange=()=>document.body.classList.toggle('wide',!!document.fullscreenElement);
+$('up').onclick=()=>step(1);$('dn').onclick=()=>step(-1);$('mu').onclick=mute;$('li').onclick=list;$('gu').onclick=toggleGuide;$('fu').onclick=full;
+onkeydown=e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(/^\d$/.test(e.key)){typed=(typed+e.key).slice(-2);osd(typed);clearTimeout(tt);tt=setTimeout(()=>{const c=CH.find(c=>c.n===+typed);typed='';c?tune(c):osd('없는 채널')},typed.length>1?0:1200);return}
+  const k=/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():e.key; // 한글 입력 상태에서는 e.key가 'ㅎ'이나 'Process'로 온다
+  const f={ArrowUp:()=>step(1),ArrowDown:()=>step(-1),ArrowRight:()=>vol(.1),ArrowLeft:()=>vol(-.1),m:mute,f:full,l:list,g:toggleGuide,Escape:()=>$('guide').hidden=true}[k];
+  if(f&&!(e.repeat&&k.length===1)){e.preventDefault();f()} // 글자 키는 누르고 있어도 한 번만
+};
+// 유튜브 화면을 누르면 포커스가 그 안에 갇혀 단축키가 안 먹으므로 돌려받는다
+onblur=()=>setTimeout(()=>document.activeElement?.tagName==='IFRAME'&&document.activeElement.blur());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadEpg();if(!v.hidden&&v.paused)v.play().catch(()=>{})}}); // 다른 앱에 다녀오면 이어서 본다
+tune(CH.find(c=>c.n===store.get('last',1))||CH[0]);
+loadEpg();setInterval(loadEpg,5*MIN);setInterval(()=>{draw();title();if(!$('guide').hidden)guide()},MIN);
+</script></body></html>
