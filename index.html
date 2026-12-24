@@ -182,7 +182,7 @@ async function tune(c){
       $('screen').prepend(f);fit();return msg('');
     }
     if(c.t==='yt'){
-      const id=(await json('live.json?'+Date.now()).catch(()=>({})))[c.src];if(my!==seq)return;
+      const id=[30,31,36,37,39].includes(c.n)?null:(await json('https://raw.githubusercontent.com/quake300/my-tv/main/live.json').catch(()=>json('live.json')).catch(()=>({})))[c.src];if(my!==seq)return;
       const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=c.name;
       f.src='https://www.youtube.com/embed/'+(id?id+'?':'live_stream?channel='+c.src+'&')+'autoplay=1&playsinline=1';$('screen').prepend(f);return msg('');
     }
