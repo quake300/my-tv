@@ -35,8 +35,15 @@ html{background:#14171c}body{height:100dvh;-webkit-text-size-adjust:100%;touch-a
 @media(orientation:portrait){body{flex-direction:column}#tv{flex:none;height:auto}#screen{flex:none;aspect-ratio:16/9}#side{width:100%;flex:1}#now{flex:0 0 100%;font-size:16px}#bar{padding:8px;gap:6px}.b{flex:1 1 auto;justify-content:center;padding:9px 4px;font-size:13px}#osd{top:12px;right:14px;font-size:26px}#msg{font-size:15px;padding:12px}#msg .b{flex:none;padding:9px 14px}
 #guide{position:fixed;inset:calc(env(safe-area-inset-top) + 56.25vw) 0 0;z-index:5;background:#0b0d10;bottom:64px}body:has(#guide:not([hidden])) #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:env(safe-area-inset-bottom)}body:has(#guide:not([hidden])) #now{display:none}.gn{width:100px}}
 @media(orientation:landscape){#side{width:230px}#bar{padding:6px 10px}#now{font-size:15px}}
+/* 앱 안 전체화면(fs). 휴대폰이 세로일 때 rot이면 화면을 90도 눕힌다. 버튼은 영상 밖 여백에 둔다 */
+#fs{display:none}body.fs #bar,body.fs #side{display:none}body.fs #tv{position:fixed;inset:0;z-index:10;height:auto;background:#000;container-type:size}
+body.fs #screen{position:absolute;inset:0;aspect-ratio:auto}
+body.fs #fs{display:flex;gap:4px;position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 12px);right:12px}
+#fs button{width:46px;height:42px;padding:0;border:0;border-radius:8px;background:#262b33;color:#e9ecef;font-size:13px;opacity:.75}
+@media(orientation:landscape){body.fs #fs{flex-direction:column;top:14px;right:34px}#ro{display:none}}
+@media(orientation:portrait){body.fs.rot #screen{inset:50% auto auto 50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}body.fs.rot #fs{flex-direction:column;top:14px;right:34px}}
 </style><script src="hls.min.js"></script></head><body>
-<main id="tv"><div id="screen"><video id="v" playsinline x-webkit-airplay="allow" hidden></video><div id="msg"></div><div id="guide" hidden></div><div id="osd" hidden></div></div>
+<main id="tv"><div id="screen"><video id="v" playsinline x-webkit-airplay="allow" hidden></video><div id="msg"></div><div id="guide" hidden></div><div id="osd" hidden></div><div id="fs"><button id="ro"></button><button id="na">기본</button><button id="xf">닫기</button></div></div>
 <div id="bar"><div id="now"></div><button class="b" id="dn">채널 -</button><button class="b" id="up">채널 +</button><button class="b" id="mu">음소거</button><a class="b" id="of" target="_blank" rel="noopener">공식</a><button class="b" id="gu">편성표</button><button class="b" id="li">목록</button><button class="b" id="fu">전체화면</button></div></main>
 <nav id="side" aria-label="채널 목록"></nav>
 <script>
@@ -210,7 +217,9 @@ async function tune(c){
 v.onplaying=()=>msg('');v.onvolumechange=()=>$('mu').textContent=v.muted?'소리 켜기':'음소거';
 // 채널 +/-는 화면 목록과 같은 순서(분류별)로 넘긴다
 const ORD=[...new Set(CH.map(c=>c.g))].flatMap(g=>CH.filter(c=>c.g===g)),step=d=>tune(ORD[(ORD.indexOf(cur)+d+ORD.length)%ORD.length]),mute=()=>v.muted=!v.muted,list=()=>document.body.classList.toggle('wide');
-const full=()=>IOS&&v.webkitEnterFullscreen&&!document.documentElement.requestFullscreen?(v.hidden?osd('영상 안의 전체화면을 누르세요'):v.webkitEnterFullscreen()):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+const B=document.body.classList,rot=x=>{B.toggle('rot',x);$('ro').textContent=x?'세로':'가로';$('ro').setAttribute('aria-label',x?'세로 화면으로 전환':'가로 화면으로 전환');store.set('rot',x)};
+rot(store.get('rot',false));$('ro').onclick=()=>rot(!B.contains('rot'));$('xf').onclick=()=>B.remove('fs');$('na').onclick=()=>v.hidden||!v.webkitEnterFullscreen?osd('이 채널은 지원하지 않습니다'):v.webkitEnterFullscreen();
+const full=()=>/iP(hone|od)/.test(navigator.userAgent)||!document.documentElement.requestFullscreen?($('guide').hidden=true,B.toggle('fs')):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 const vol=d=>{if(d>0)v.muted=false;v.volume=Math.max(0,Math.min(1,v.volume+d));osd('음량 '+Math.round(v.volume*100))};
 document.onfullscreenchange=()=>document.body.classList.toggle('wide',!!document.fullscreenElement);
 $('up').onclick=()=>step(1);$('dn').onclick=()=>step(-1);$('mu').onclick=mute;$('li').onclick=list;$('gu').onclick=toggleGuide;$('fu').onclick=full;
