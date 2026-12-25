@@ -1,7 +1,10 @@
 // 편성표 수집. 결과: { 채널번호: [[시작ms, 끝ms, 제목], ...] }
-export const KBS = { 11: 1, 12: 2, 81: 22, 14: 34, N93: 50, N94: 51, N96: 52 };
-export const SBS = { SBS: 5, CNBC: 35 }; // CNBC는 SBS Biz의 옛 이름
+export const KBS = { 11: 1, 12: 2, 81: 22, 14: 34, N93: 50, N94: 51, N96: 52, 21: 301, 22: 302, 23: 303, 24: 304, 25: 305, 26: 306, I92: 307 };
+export const SBS = { SBS: 5, CNBC: 35, Power: 321, Love: 322 }; // CNBC는 SBS Biz의 옛 이름
+export const MBC = { TV: 6, FM: 311, FM4U: 312, CHAM: 313 }; // FM은 표준FM, CHAM은 올댓뮤직
 export const NAVER = {};
+const HEAD = { 'EBS 라디오': 'EBS교육방송' }; // 찾는 말과 결과 제목이 다른 채널
+export const SRC = [KBS, SBS, MBC, NAVER].map(o => Object.keys(o)).join(); // 받는 채널이 바뀌면 저장해 둔 편성표를 바로 다시 받는다
 const HOUR = 3600000, DAY = 24 * HOUR;
 
 export const kstDay = ms => new Date(ms + 9 * HOUR).toISOString().slice(0, 10).replaceAll('-', '');
@@ -10,6 +13,7 @@ export const at = (day, hhmm) => {
   const t = String(hhmm).replace(':', '');
   return Date.parse(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}T00:00:00+09:00`) + (+t.slice(0, 2) * 60 + +t.slice(2, 4)) * 60000;
 };
+export const fresh = (e, now) => e?.src === SRC && e.day === kstDay(now) && Math.abs(now - e.at) < (e.failed.length && !e.blocked ? HOUR / 6 : 3 * HOUR);
 const clean = s => String(s ?? '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 // 시작순 정렬, 같은 시작은 하나만, 앞 방송은 다음 방송 시작에서 끝낸다.
@@ -42,7 +46,7 @@ async function get(url, type) {
 // gap: 네이버 요청 사이 간격(ms). 시험에서만 0으로 준다
 export async function loadEpg(now = Date.now(), prev, gap = 400) {
   const day = kstDay(now), days = [kstDay(now - 6 * HOUR), day].filter((d, i, a) => a.indexOf(d) === i); // 새벽에는 전날 편성의 24시 이후분도 필요
-  const again = prev?.day === day && prev.failed.length && now - prev.full < 3 * HOUR ? prev.failed : null; // 일부만 실패했으면 그 방송사만 다시 받는다
+  const again = prev?.src === SRC && prev.day === day && prev.failed.length && now - prev.full < 3 * HOUR ? prev.failed : null; // 일부만 실패했으면 그 방송사만 다시 받는다
   const out = {}, failed = [], from = at(day, '0000');
   // 네이버는 한 번에 하나씩 받고, 막히면(403·429) 이번 회차의 나머지는 보내지 않는다. 오늘 편성을 이미 받은 채널은 다시 받지 않는다
   let line = Promise.resolve(), blocked = false;
@@ -61,12 +65,17 @@ export async function loadEpg(now = Date.now(), prev, gap = 400) {
       const l = await Promise.all(days.map(async d => (await get(`https://static.cloud.sbs.co.kr/schedule/${+d.slice(0, 4)}/${+d.slice(4, 6)}/${+d.slice(6)}/${file}.json`, 'json')).map((x, i, a) => [at(d, x.start_time), at(d, x.end_time || a[i + 1]?.start_time || '2900'), x.title])));
       out[n] = tidy(l.flat());
     }]),
-    ['MBC', async () => { out[6] = tidy((await get('https://control.imbc.com/Schedule/TV?sType=TV', 'json')).map(x => [at(x.ScheduleDay, x.StartTime), at(x.ScheduleDay, x.EndTime), x.Title])); }],
-    ...Object.entries(NAVER).filter(([n, name]) => !have(n, name)).map(([n, name]) => [name, async () => { out[n] = parseNaver(await naver('https://m.search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 편성표')), name, day); }]),
+    ...Object.entries(MBC).map(([k, n]) => [k === 'TV' ? 'MBC' : 'MBC ' + k, async () => {
+      out[n] = tidy((await get(`https://control.imbc.com/Schedule/${k === 'TV' ? 'TV' : 'Radio'}?sType=${k}`, 'json')).map(x => {
+        const d = (x.ScheduleDay || x.BroadDate).replaceAll('-', ''), s = at(d, x.StartTime), e = at(d, x.EndTime);
+        return [s, e < s ? e + DAY : e, x.Title]; // 자정에 끝나는 방송은 끝을 0000으로 적는다
+      }));
+    }]),
+    ...Object.entries(NAVER).filter(([n, name]) => !have(n, name)).map(([n, name]) => [name, async () => { out[n] = parseNaver(await naver('https://m.search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 편성표')), HEAD[name] ?? name, day); }]),
   ].filter(j => !again || again.includes(j[0]));
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < jobs.length) { const [name, f] = jobs[i++]; try { await f(); } catch (e) { failed.push(name); console.log('편성표 실패:', name, e.message); } } }));
   const ch = {};
   for (const n of new Set([...Object.keys(prev?.ch ?? {}), ...Object.keys(out)])) ch[n] = carry(out[n], prev?.ch[n], from);
-  return { day, at: now, full: again ? prev.full : now, ch, failed, blocked };
+  return { src: SRC, day, at: now, full: again ? prev.full : now, ch, failed, blocked };
 }
